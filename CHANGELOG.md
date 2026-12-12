@@ -5,7 +5,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 siem-rules-upgrade is a community project, not affiliated with or endorsed by Wazuh, Inc.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-12
 
 First public release: a Wazuh 5 migration readiness tool for Wazuh 4.x custom rules.
 
