@@ -1,0 +1,27 @@
+id: f0928ba8-3817-5196-b061-d2e2586b3881
+status: experimental
+level: low
+logsource:
+  product: login-service
+metadata:
+  title: 'Login service: failed login.'
+  description: 'Converted from Wazuh 4.x rule 110101 by siem-rules-upgrade. User-provided field mappings (--field-map, not official): app.name -> service.name, app.result -> event.outcome'
+mitre:
+  tactic:
+    id:
+    - TA0006
+    name:
+    - Credential Access
+  technique:
+    id:
+    - T1110
+    name:
+    - Brute Force
+  subtechnique:
+    id: []
+    name: []
+detection:
+  selection_1:
+    service.name|re|i: ^login-service$
+    event.outcome|re|i: ^failure$
+  condition: selection_1

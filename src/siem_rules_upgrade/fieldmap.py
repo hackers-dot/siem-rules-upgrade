@@ -20,6 +20,7 @@ class FieldMapping:
     reason: str
     source: str
     alternatives: list[str] = field(default_factory=list)
+    user_provided: bool = False  # from the user's --field-map file, not from the bundled map
 
     def wcs_names(self) -> list[str]:
         """Every WCS field this entry points to (the field itself, or the alternatives)."""
@@ -31,8 +32,46 @@ def load_field_map(path: str | Path | None = None) -> dict[str, FieldMapping]:
     text = Path(path).read_text(encoding="utf-8") if path else (
         files("siem_rules_upgrade") / "data" / "field_map.yaml"
     ).read_text(encoding="utf-8")
-    data = yaml.safe_load(text) or {}
-    return {name: _to_mapping(name, entry) for name, entry in data.items()}
+    try:
+        data = yaml.safe_load(text) or {}
+    except yaml.YAMLError as err:
+        raise ValueError(f"field map {path}: not valid YAML ({err})") from None
+    if not isinstance(data, dict):
+        raise ValueError(f"field map {path}: must be a mapping of 4.x field names to entries")
+    return {str(name): _to_mapping(str(name), entry) for name, entry in data.items()}
+
+
+def merge_user_map(official: dict[str, FieldMapping], user: dict[str, FieldMapping],
+                   prefer_user: bool = False) -> tuple[dict[str, FieldMapping], dict[str, str]]:
+    """Add the user's rows (marked user_provided) to the official map.
+
+    A field that both map to different WCS fields is a conflict. The official row stays, unless
+    prefer_user. Returns (merged map, {4.x field: conflict text for the report}). Raises ValueError
+    for a row the converter would ignore ('integration').
+    """
+    if "integration" in user:  # convert.py translates it through data/product_map.yaml instead
+        raise ValueError("--field-map cannot map 'integration'; it is translated through "
+                         "data/product_map.yaml, not the field map")
+    merged, conflicts = dict(official), {}
+    for name, row in user.items():
+        row.user_provided = True
+        ours = official.get(name)
+        if ours and ours.wcs_names() == row.wcs_names() and ours.confidence == row.confidence:
+            continue  # same mapping: nothing to override, keep the official row and its source
+        if ours:
+            used = ("yours (--prefer-user-map)" if prefer_user
+                    else "the official row (pass --prefer-user-map to use yours)")
+            conflicts[name] = (f"field map conflict for '{name}': your --field-map says "
+                               f"{_targets(row)}, the official row says {_targets(ours)}; used {used}")
+            if not prefer_user:
+                continue
+        merged[name] = row
+    return merged, conflicts
+
+
+def _targets(m: FieldMapping) -> str:
+    """The WCS field(s) of a row in words, for conflict messages."""
+    return " or ".join(m.wcs_names()) or "no WCS field"
 
 
 def _to_mapping(name: str, entry: dict) -> FieldMapping:

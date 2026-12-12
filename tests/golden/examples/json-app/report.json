@@ -1,0 +1,101 @@
+[
+  {
+    "rule_id": 110100,
+    "source_file": "login_service_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "level 0 grouping rule; its conditions are already folded into child rules by flattening"
+    ],
+    "todo": [
+      "[110100] <decoded_as> 'json': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected"
+    ],
+    "notes": [
+      "field app.name: user-provided mapping from --field-map (Our login service writes its own name here; WCS service.name is the name of the service; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "4.x groups not converted: login_service",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110101,
+    "source_file": "login_service_rules.xml",
+    "status": "needs_review",
+    "yaml": "rule_110101.yml",
+    "reasons": [],
+    "todo": [
+      "[110100] <decoded_as> 'json': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected"
+    ],
+    "notes": [
+      "field app.name: user-provided mapping from --field-map (Our login service writes its own name here; WCS service.name is the name of the service; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "field app.result: user-provided mapping from --field-map (Our service only writes success or failure, which are allowed event.outcome values; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: login_service",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 110100",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110102,
+    "source_file": "login_service_rules.xml",
+    "status": "needs_review",
+    "yaml": "rule_110102.yml",
+    "reasons": [],
+    "todo": [
+      "[110100] <decoded_as> 'json': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected"
+    ],
+    "notes": [
+      "field app.name: user-provided mapping from --field-map (Our login service writes its own name here; WCS service.name is the name of the service; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "field app.user: user-provided mapping from --field-map (The login name the user typed; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "field app.src_ip: user-provided mapping from --field-map (The client IP address of the login request; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "field app.result: user-provided mapping from --field-map (Our service only writes success or failure, which are allowed event.outcome values; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: login_service",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 110100",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110103,
+    "source_file": "login_service_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "[110103] <field app.mfa>: no WCS field for 4.x field 'app.mfa' (not in data/field_map.yaml)"
+    ],
+    "todo": [
+      "[110100] <decoded_as> 'json': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected",
+      "metadata.title: replace each $(field) with a {{ <WCS field> }} placeholder (migration page)"
+    ],
+    "notes": [
+      "field app.name: user-provided mapping from --field-map (Our login service writes its own name here; WCS service.name is the name of the service; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "field app.result: user-provided mapping from --field-map (Our service only writes success or failure, which are allowed event.outcome values; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "4.x groups not converted: login_service",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 110100",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110104,
+    "source_file": "login_service_rules.xml",
+    "status": "needs_review",
+    "yaml": "rule_110104.yml",
+    "reasons": [],
+    "todo": [
+      "[110100] <decoded_as> 'json': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected"
+    ],
+    "notes": [
+      "field app.name: user-provided mapping from --field-map (Our login service writes its own name here; WCS service.name is the name of the service; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "field app.country: user-provided mapping from --field-map (Our service writes the two-letter ISO country code of the client; source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv); not an official mapping, verify with Log test",
+      "4.x groups not converted: login_service",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 110100",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  }
+]

@@ -62,6 +62,7 @@ class Context:
     product_map: dict | None = None  # data/product_map.yaml
     auto_product: bool = False  # --auto-product: logsource.product from integration_title()
     mitre: dict | None = None  # data/mitre_attack.json (MITRE ATT&CK, built by tools/update_mitre.py)
+    field_conflicts: dict[str, str] = field(default_factory=dict)  # from fieldmap.merge_user_map
 
 
 @dataclass
@@ -157,6 +158,10 @@ def convert_rule(flat: Flattened, ctx: Context) -> Result:
         "metadata": {"title": rule.description.strip() or "TODO",
                      "description": f"Converted from Wazuh 4.x rule {rule.id} by siem-rules-upgrade"},
     }
+    user_rows = user_mappings(flat, ctx)
+    if user_rows:  # metadata never changes whether a rule fires (rules page), so it can carry this
+        sigma["metadata"]["description"] += (". User-provided field mappings (--field-map, not "
+                                             "official): " + ", ".join(user_rows))
     sigma.update(mitre_block(rule, r, ctx.mitre))
     sigma["detection"] = detection
     _review_metadata(rule, ctx, r, used_fields, product)
@@ -164,6 +169,14 @@ def convert_rule(flat: Flattened, ctx: Context) -> Result:
     r.status = NOT_CONVERTED if r.reasons else NEEDS_REVIEW if r.todo else CONVERTED
     r.sigma = None if r.reasons else sigma
     return r
+
+
+def user_mappings(flat: Flattened, ctx: Context) -> list[str]:
+    """'4.x field -> WCS field' for every user-provided field map row the rule's conditions use."""
+    names = {s.condition.name if s.condition.kind == "field" else s.condition.kind
+             for path in flat.paths for s in path.steps}
+    rows = [ctx.field_map[n] for n in sorted(n for n in names if n in ctx.field_map)]
+    return [f"{m.wazuh4_field} -> {' or '.join(m.wcs_names()) or 'none'}" for m in rows if m.user_provided]
 
 
 def _review_metadata(rule: Rule, ctx: Context, r: Result, used_fields: set[str],
@@ -364,6 +377,12 @@ def _pattern_item(c, wcs: str, label: str, r: Result):
 def _wcs_field(name: str, label: str, ctx: Context, r: Result) -> str | None:
     """The WCS field for a 4.x field, only from field_map.yaml. None (with a reason) if there is none."""
     m = ctx.field_map.get(name)
+    if name in ctx.field_conflicts:
+        r.notes.append(ctx.field_conflicts[name])
+    if m is not None and m.user_provided:
+        r.notes.append(f"field {name}: user-provided mapping from --field-map ({m.reason.rstrip('.')}; "
+                       f"source: {m.source}); "
+                       "not an official mapping, verify with Log test")
     if m is None or m.confidence == "none":
         why = m.reason if m else "not in data/field_map.yaml"
         r.reasons.append(f"{label}: no WCS field for 4.x field '{name}' ({why})")
@@ -372,8 +391,9 @@ def _wcs_field(name: str, label: str, ctx: Context, r: Result) -> str | None:
         r.todo.append(f"{label}: 4.x field '{name}' has several WCS candidates "
                       f"({', '.join(m.alternatives)}); written as {m.alternatives[0]}, choose one")
         return m.alternatives[0]
-    r.notes.append(f"field {name} -> {m.wcs_field}: candidate mapping ({m.reason}); "
-                   "verify with Log test (notes section 4)")
+    if not m.user_provided:
+        r.notes.append(f"field {name} -> {m.wcs_field}: candidate mapping ({m.reason}); "
+                       "verify with Log test (notes section 4)")
     return m.wcs_field
 
 

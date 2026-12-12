@@ -58,6 +58,11 @@ Open `out/report.html` in a browser. `out/report.json` has the same results for 
 
 Useful options: `--product "<your integration title>"` sets `logsource.product` yourself;
 `--wcs-fields fields.csv` checks every output field against your copy of the WCS field list.
+`--field-map my_map.yaml` adds your own 4.x -> WCS rows (same format as `data/field_map.yaml`) for
+fields only your team knows; they are marked user-provided, and a field we already map is reported
+as a conflict and keeps our row unless you add `--prefer-user-map`.
+Worked [examples](https://github.com/hackers-dot/siem-rules-upgrade/tree/main/examples) for Sysmon,
+a custom JSON application log and Office 365 show real results and what to do next.
 
 ## What it does, step by step
 

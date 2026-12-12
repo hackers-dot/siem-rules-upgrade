@@ -1,0 +1,48 @@
+<!-- Example Wazuh 4.x custom rules for Sysmon events, written for siem-rules-upgrade.
+     Parents (616xx) are rules of the Wazuh 4.x default ruleset; they are not copied here. -->
+<group name="sysmon_examples,">
+
+  <!-- 110001: certutil.exe used to download a file (Sysmon event 1, process creation). -->
+  <rule id="110001" level="12">
+    <if_sid>61603</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\certutil\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)-urlcache.+https?://</field>
+    <description>certutil.exe downloaded a file from a URL.</description>
+    <mitre><id>T1105</id></mitre>
+  </rule>
+
+  <!-- 110002: PowerShell opened a connection to port 4444 (Sysmon event 3, network connection). -->
+  <rule id="110002" level="10">
+    <if_sid>61605</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\powershell\.exe$</field>
+    <field name="win.eventdata.destinationPort">^4444$</field>
+    <description>PowerShell connected to remote port 4444.</description>
+    <mitre><id>T1059.001</id></mitre>
+  </rule>
+
+  <!-- 110003: a value was written under a Run key (Sysmon event 13, registry value set). -->
+  <rule id="110003" level="10">
+    <if_sid>61615</if_sid>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\CurrentVersion\\Run\\</field>
+    <description>Registry Run key value set for persistence.</description>
+    <mitre><id>T1547.001</id></mitre>
+  </rule>
+
+  <!-- 110004: a script file was created in a Startup folder (Sysmon event 11, file create). -->
+  <rule id="110004" level="10">
+    <if_sid>61613</if_sid>
+    <field name="win.eventdata.targetFilename" type="pcre2">(?i)\\Start Menu\\Programs\\Startup\\.+\.(bat|cmd|ps1|vbs|js)$</field>
+    <description>Script file created in a Startup folder.</description>
+    <mitre><id>T1547.001</id></mitre>
+  </rule>
+
+  <!-- 110005: lsass.exe loaded an unsigned DLL (Sysmon event 7, image load). -->
+  <rule id="110005" level="12">
+    <if_sid>61609</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\lsass\.exe$</field>
+    <field name="win.eventdata.signed">^false$</field>
+    <description>lsass.exe loaded an unsigned DLL.</description>
+    <mitre><id>T1003.001</id></mitre>
+  </rule>
+
+</group>

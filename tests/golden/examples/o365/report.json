@@ -1,0 +1,97 @@
+[
+  {
+    "rule_id": 110201,
+    "source_file": "o365_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "[91532] <field office365.RecordType>: no WCS field for 4.x field 'office365.RecordType' (not in data/field_map.yaml)",
+      "[91533] <field office365.RecordType>: no WCS field for 4.x field 'office365.RecordType' (not in data/field_map.yaml)",
+      "[110201] <field office365.Operation>: no WCS field for 4.x field 'office365.Operation' (not in data/field_map.yaml)"
+    ],
+    "todo": [
+      "[91531] <decoded_as> 'json': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected",
+      "logsource.product: set it to the metadata.title of your Wazuh 5 integration (--product); it must match exactly (notes section 3)",
+      "metadata.title: replace each $(field) with a {{ <WCS field> }} placeholder (migration page)"
+    ],
+    "notes": [
+      "[91531] <field integration> 'office365' -> wazuh.integration.name: o365 (https://github.com/wazuh/wazuh-documentation/blob/v5.0.0-rc3/source/cloud-security/office365/monitoring-office365-activity.rst); 4.x matched a pattern, 5.x compares the exact name",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: o365_examples",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 91533",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110202,
+    "source_file": "o365_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "[91532] <field office365.RecordType>: no WCS field for 4.x field 'office365.RecordType' (not in data/field_map.yaml)",
+      "[91539] <field office365.RecordType>: no WCS field for 4.x field 'office365.RecordType' (not in data/field_map.yaml)",
+      "[110202] <field office365.Operation>: no WCS field for 4.x field 'office365.Operation' (not in data/field_map.yaml)"
+    ],
+    "todo": [
+      "[91531] <decoded_as> 'json': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected",
+      "logsource.product: set it to the metadata.title of your Wazuh 5 integration (--product); it must match exactly (notes section 3)"
+    ],
+    "notes": [
+      "[91531] <field integration> 'office365' -> wazuh.integration.name: o365 (https://github.com/wazuh/wazuh-documentation/blob/v5.0.0-rc3/source/cloud-security/office365/monitoring-office365-activity.rst); 4.x matched a pattern, 5.x compares the exact name",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: o365_examples",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 91539",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110203,
+    "source_file": "o365_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "frequency/timeframe: event correlation not supported yet",
+      "<if_matched_sid>: correlation with earlier events not supported yet",
+      "<same_field>: correlation field not supported yet",
+      "[110203] <field office365.Operation>: no WCS field for 4.x field 'office365.Operation' (not in data/field_map.yaml)"
+    ],
+    "todo": [
+      "logsource.product: set it to the metadata.title of your Wazuh 5 integration (--product); it must match exactly (notes section 3)"
+    ],
+    "notes": [
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: o365_examples",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110204,
+    "source_file": "o365_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "[91532] <field office365.RecordType>: no WCS field for 4.x field 'office365.RecordType' (not in data/field_map.yaml)",
+      "[91544] <field office365.RecordType>: no WCS field for 4.x field 'office365.RecordType' (not in data/field_map.yaml)",
+      "[110204] <field office365.Operation>: no WCS field for 4.x field 'office365.Operation' (not in data/field_map.yaml)"
+    ],
+    "todo": [
+      "[91531] <decoded_as> 'json': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected",
+      "logsource.product: set it to the metadata.title of your Wazuh 5 integration (--product); it must match exactly (notes section 3)"
+    ],
+    "notes": [
+      "[91531] <field integration> 'office365' -> wazuh.integration.name: o365 (https://github.com/wazuh/wazuh-documentation/blob/v5.0.0-rc3/source/cloud-security/office365/monitoring-office365-activity.rst); 4.x matched a pattern, 5.x compares the exact name",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: o365_examples",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 91544",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  }
+]

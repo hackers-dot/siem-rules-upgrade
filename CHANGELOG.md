@@ -5,6 +5,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 siem-rules-upgrade is a community project, not affiliated with or endorsed by Wazuh, Inc.
 
+## [Unreleased]
+
+### Added
+
+- `convert --field-map PATH`: your own 4.x -> WCS field rows, same format as `data/field_map.yaml`.
+  They are marked user-provided in the report notes and in `metadata.description` of each YAML file.
+  With `--wcs-fields`, a user-mapped field missing from WCS makes the rule needs_review. A field the
+  bundled map already maps differently is reported as a conflict; the bundled row is kept unless
+  `--prefer-user-map` is given.
+- `examples/`: Sysmon, custom JSON application and Office 365 rules with their results, checked by
+  golden tests against stand-in parent rules.
+
 ## [0.1.1] - 2026-12-12
 
 Maintenance release. No change to the converter.

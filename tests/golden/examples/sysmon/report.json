@@ -1,0 +1,130 @@
+[
+  {
+    "rule_id": 110001,
+    "source_file": "sysmon_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "[60000] <field win.system.providerName>: no WCS field for 4.x field 'win.system.providerName' (No official page writes the provider name to a field; examples only set event.dataset to a short name (defender, sysmon), which needs a value translation.)",
+      "[60004] <field win.system.channel>: no WCS field for 4.x field 'win.system.channel' (No official page shows where the Windows channel name is written.)",
+      "[61600] <field win.system.severityValue>: no WCS field for 4.x field 'win.system.severityValue' (The only official example writes Level 4 to log.level information and event.severity 4; AUDIT_SUCCESS, AUDIT_FAILURE, WARNING and ERROR are not shown.)"
+    ],
+    "todo": [
+      "[60000] <category> 'ossec': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected"
+    ],
+    "notes": [
+      "decoded_as -> wazuh.integration.name: windows in every selection, as in the official vulnerable-driver rule (notes section 9.4); that integration may decode more programs than the 4.x decoder did",
+      "field win.system.eventID -> event.code: candidate mapping (Official example - Windows EventID 1117 is written to event.code; the WCS page also names event.code for Windows event IDs.); verify with Log test (notes section 4)",
+      "field win.eventdata.image -> process.executable: candidate mapping (WCS field for the absolute path of the process executable. Official examples only show it for the Defender Process Name field, not for Sysmon Image.); verify with Log test (notes section 4)",
+      "field win.eventdata.commandLine -> process.command_line: candidate mapping (WCS field for the full command line that started the process.); verify with Log test (notes section 4)",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: sysmon_examples",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 61603",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110002,
+    "source_file": "sysmon_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "[60000] <field win.system.providerName>: no WCS field for 4.x field 'win.system.providerName' (No official page writes the provider name to a field; examples only set event.dataset to a short name (defender, sysmon), which needs a value translation.)",
+      "[60004] <field win.system.channel>: no WCS field for 4.x field 'win.system.channel' (No official page shows where the Windows channel name is written.)",
+      "[61600] <field win.system.severityValue>: no WCS field for 4.x field 'win.system.severityValue' (The only official example writes Level 4 to log.level information and event.severity 4; AUDIT_SUCCESS, AUDIT_FAILURE, WARNING and ERROR are not shown.)",
+      "[110002] <field win.eventdata.destinationPort>: no WCS field for 4.x field 'win.eventdata.destinationPort' (not in data/field_map.yaml)"
+    ],
+    "todo": [
+      "[60000] <category> 'ossec': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected"
+    ],
+    "notes": [
+      "decoded_as -> wazuh.integration.name: windows in every selection, as in the official vulnerable-driver rule (notes section 9.4); that integration may decode more programs than the 4.x decoder did",
+      "field win.system.eventID -> event.code: candidate mapping (Official example - Windows EventID 1117 is written to event.code; the WCS page also names event.code for Windows event IDs.); verify with Log test (notes section 4)",
+      "field win.eventdata.image -> process.executable: candidate mapping (WCS field for the absolute path of the process executable. Official examples only show it for the Defender Process Name field, not for Sysmon Image.); verify with Log test (notes section 4)",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: sysmon_examples",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 61605",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110003,
+    "source_file": "sysmon_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "[60000] <field win.system.providerName>: no WCS field for 4.x field 'win.system.providerName' (No official page writes the provider name to a field; examples only set event.dataset to a short name (defender, sysmon), which needs a value translation.)",
+      "[60004] <field win.system.channel>: no WCS field for 4.x field 'win.system.channel' (No official page shows where the Windows channel name is written.)",
+      "[61600] <field win.system.severityValue>: no WCS field for 4.x field 'win.system.severityValue' (The only official example writes Level 4 to log.level information and event.severity 4; AUDIT_SUCCESS, AUDIT_FAILURE, WARNING and ERROR are not shown.)",
+      "[110003] <field win.eventdata.targetObject>: no WCS field for 4.x field 'win.eventdata.targetObject' (not in data/field_map.yaml)"
+    ],
+    "todo": [
+      "[60000] <category> 'ossec': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected"
+    ],
+    "notes": [
+      "decoded_as -> wazuh.integration.name: windows in every selection, as in the official vulnerable-driver rule (notes section 9.4); that integration may decode more programs than the 4.x decoder did",
+      "field win.system.eventID -> event.code: candidate mapping (Official example - Windows EventID 1117 is written to event.code; the WCS page also names event.code for Windows event IDs.); verify with Log test (notes section 4)",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: sysmon_examples",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 61615",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110004,
+    "source_file": "sysmon_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "[60000] <field win.system.providerName>: no WCS field for 4.x field 'win.system.providerName' (No official page writes the provider name to a field; examples only set event.dataset to a short name (defender, sysmon), which needs a value translation.)",
+      "[60004] <field win.system.channel>: no WCS field for 4.x field 'win.system.channel' (No official page shows where the Windows channel name is written.)",
+      "[61600] <field win.system.severityValue>: no WCS field for 4.x field 'win.system.severityValue' (The only official example writes Level 4 to log.level information and event.severity 4; AUDIT_SUCCESS, AUDIT_FAILURE, WARNING and ERROR are not shown.)",
+      "[110004] <field win.eventdata.targetFilename>: no WCS field for 4.x field 'win.eventdata.targetFilename' (not in data/field_map.yaml)"
+    ],
+    "todo": [
+      "[60000] <category> 'ossec': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected"
+    ],
+    "notes": [
+      "decoded_as -> wazuh.integration.name: windows in every selection, as in the official vulnerable-driver rule (notes section 9.4); that integration may decode more programs than the 4.x decoder did",
+      "field win.system.eventID -> event.code: candidate mapping (Official example - Windows EventID 1117 is written to event.code; the WCS page also names event.code for Windows event IDs.); verify with Log test (notes section 4)",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: sysmon_examples",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 61613",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  },
+  {
+    "rule_id": 110005,
+    "source_file": "sysmon_rules.xml",
+    "status": "not_converted",
+    "yaml": null,
+    "reasons": [
+      "[60000] <field win.system.providerName>: no WCS field for 4.x field 'win.system.providerName' (No official page writes the provider name to a field; examples only set event.dataset to a short name (defender, sysmon), which needs a value translation.)",
+      "[60004] <field win.system.channel>: no WCS field for 4.x field 'win.system.channel' (No official page shows where the Windows channel name is written.)",
+      "[61600] <field win.system.severityValue>: no WCS field for 4.x field 'win.system.severityValue' (The only official example writes Level 4 to log.level information and event.severity 4; AUDIT_SUCCESS, AUDIT_FAILURE, WARNING and ERROR are not shown.)"
+    ],
+    "todo": [
+      "[60000] <category> 'ossec': no official Wazuh 5 integration title is known for it; choose the integration (logsource.product) whose decoders produce these events and check that it covers what this condition selected"
+    ],
+    "notes": [
+      "decoded_as -> wazuh.integration.name: windows in every selection, as in the official vulnerable-driver rule (notes section 9.4); that integration may decode more programs than the 4.x decoder did",
+      "field win.system.eventID -> event.code: candidate mapping (Official example - Windows EventID 1117 is written to event.code; the WCS page also names event.code for Windows event IDs.); verify with Log test (notes section 4)",
+      "field win.eventdata.image -> process.executable: candidate mapping (WCS field for the absolute path of the process executable. Official examples only show it for the Defender Process Name field, not for Sysmon Image.); verify with Log test (notes section 4)",
+      "field win.eventdata.signed -> file.code_signature.valid: candidate mapping (Official table of the Sysmon Event ID 6 decoder - Signed is written to file.code_signature.valid.); verify with Log test (notes section 4)",
+      "mitre names and tactics from MITRE ATT&CK 20.1 (bundled, offline); tactics are every tactic ATT&CK lists for these techniques",
+      "mitre: the rules page uses tactic/technique/subtechnique objects with id and name arrays; the API schema uses a plain array (notes section 1, discrepancies). Followed the rules page",
+      "4.x groups not converted: sysmon_examples",
+      "one event may now create two findings: Wazuh 5 has no if_sid and 'an event produces a finding for every rule it matches' (migration page); former parents: 61609",
+      "id: the rules page says id is required (Wazuh replaces it); the API create schema has no id (notes section 1, discrepancies). Followed the rules page",
+      "WCS field names not checked against fields.csv (no --wcs-fields)"
+    ]
+  }
+]

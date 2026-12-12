@@ -12,7 +12,7 @@ from siem_rules_upgrade.convert import (
 )
 from siem_rules_upgrade.report import load_recommendations, write_html
 from siem_rules_upgrade.models import BLOCKING, NOTE, ParseIssue, ParseResult, Rule
-from siem_rules_upgrade.fieldmap import load_field_map, load_wcs_fields, missing_wcs_fields
+from siem_rules_upgrade.fieldmap import load_field_map, load_wcs_fields, merge_user_map, missing_wcs_fields
 from siem_rules_upgrade.flatten import build_index, flatten_all, flatten_summary, format_flattened
 from siem_rules_upgrade.parser import parse_path
 from siem_rules_upgrade.patterns import pattern_report
@@ -49,17 +49,30 @@ def convert(
              "integration title in data/product_map.yaml."),
     html: bool = typer.Option(
         False, "--html", help="Also write OUT/report.html: an offline readiness report with advice per rule."),
+    field_map: Optional[Path] = typer.Option(
+        None, "--field-map", exists=True, dir_okay=False, readable=True,
+        help="Your own 4.x -> WCS field rows (same YAML format as data/field_map.yaml), for fields only "
+             "your team knows. They are marked user-provided in the report and the YAML."),
+    prefer_user_map: bool = typer.Option(
+        False, "--prefer-user-map",
+        help="If --field-map maps a field the bundled map also maps, use your row (it is still "
+             "reported as a conflict). Default: keep the bundled row."),
 ) -> None:
     """Convert the rules in INPUT_FILE to Wazuh 5 YAML. The ruleset is only used for parents."""
     custom, index = _load_with_ruleset(input_file, ruleset)
     try:
-        ctx = Context(load_field_map(), load_level_map(level_map), product,
+        fields, conflicts = load_field_map(), {}
+        if field_map:
+            fields, conflicts = merge_user_map(fields, load_field_map(field_map), prefer_user_map)
+        ctx = Context(fields, load_level_map(level_map), product,
                       load_wcs_fields(wcs_fields) if wcs_fields else None,
-                      load_product_map(), auto_product, load_mitre())
+                      load_product_map(), auto_product, load_mitre(), conflicts)
         recs = load_recommendations() if html else []
     except ValueError as err:
         typer.echo(f"Error: {err}", err=True)
         raise typer.Exit(1)
+    for text in conflicts.values():
+        typer.echo(f"WARNING {text}", err=True)
     results = [convert_rule(f, ctx) for f in flatten_all(custom.rules, index)]
     write_output(results, out)
     if html:

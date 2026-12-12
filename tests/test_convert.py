@@ -13,7 +13,7 @@ from siem_rules_upgrade.convert import (
     CONVERTED, LEVEL0, NEEDS_REVIEW, NOT_CONVERTED, INTEGRATION, Context, convert_rule, integration_title,
     load_level_map, load_mitre, load_product_map, rule_uuid, sigma_match, write_output,
 )
-from siem_rules_upgrade.fieldmap import load_field_map
+from siem_rules_upgrade.fieldmap import load_field_map, merge_user_map
 from siem_rules_upgrade.flatten import build_index, flatten_all
 from siem_rules_upgrade.parser import parse_rules_text
 from siem_rules_upgrade.patterns import translate
@@ -406,22 +406,122 @@ def test_write_output_removes_stale_yaml(tmp_path):
     assert json.loads((tmp_path / "report.json").read_text())[0]["status"] == NOT_CONVERTED
 
 
+# --- user field map (--field-map) -----------------------------------------------------------------
+
+def convert_with_user_map(tmp_path, xml: str, user_yaml: str, prefer: bool = False, wcs: set | None = None):
+    """Convert one rule with the bundled map plus a user map; return its Result."""
+    path = tmp_path / "m.yaml"
+    path.write_text(user_yaml, encoding="utf-8")
+    fields, conflicts = merge_user_map(load_field_map(), load_field_map(path), prefer)
+    rules = parse_rules_text(f'<group name="t">{xml}</group>', "test.xml").rules
+    ctx = Context(fields, load_level_map(), "My integration", wcs, field_conflicts=conflicts)
+    return convert_rule(flatten_all(rules, build_index(rules, [])[0])[0], ctx)
+
+
+APP_USER = "app.user: {wcs_field: user.name, confidence: candidate, reason: Login name., source: https://x}\n"
+APP_RULE = f'<rule id="1" level="5">{field("app.user", "^admin$")}<description>x</description></rule>'
+
+
+def test_user_mapping_is_used_and_marked_user_provided(tmp_path):
+    r = convert_with_user_map(tmp_path, APP_RULE, APP_USER)
+    assert r.status == CONVERTED
+    assert r.sigma["detection"]["selection_1"] == {"user.name|re|i": "^admin$"}
+    assert any(n.startswith("field app.user: user-provided mapping from --field-map (Login name; "
+                            "source: https://x)") for n in r.notes)
+    assert r.sigma["metadata"]["description"].endswith(
+        "User-provided field mappings (--field-map, not official): app.user -> user.name")
+
+
+def test_user_mapped_field_missing_from_wcs_needs_review(tmp_path):
+    assert convert_with_user_map(tmp_path, APP_RULE, APP_USER, wcs={"user.name"}).status == CONVERTED
+    r = convert_with_user_map(tmp_path, APP_RULE, APP_USER, wcs={"source.ip"})
+    assert r.status == NEEDS_REVIEW and r.todo == ["WCS fields not in your fields.csv: user.name"]
+
+
+def test_conflict_keeps_official_row_unless_prefer_user_map(tmp_path):
+    user = "srcip: {wcs_field: source.address, confidence: candidate, reason: r, source: https://x}\n"
+    xml = '<rule id="1" level="5"><srcip>10.0.0.1</srcip><description>x</description></rule>'
+    kept = convert_with_user_map(tmp_path, xml, user)
+    assert kept.sigma["detection"]["selection_1"] == {"source.ip": "10.0.0.1"}
+    assert any(n.startswith("field map conflict for 'srcip'") for n in kept.notes)
+    assert "User-provided" not in kept.sigma["metadata"]["description"]
+    used = convert_with_user_map(tmp_path, xml, user, prefer=True)
+    assert used.sigma["detection"]["selection_1"] == {"source.address": "10.0.0.1"}
+    assert any("used yours (--prefer-user-map)" in n for n in used.notes)
+    assert "srcip -> source.address" in used.sigma["metadata"]["description"]
+
+
+def test_cli_field_map_conflict_warning_and_bad_file(tmp_path):
+    rules = tmp_path / "rules.xml"
+    rules.write_text(f'<group name="t">{APP_RULE}<rule id="2" level="5"><srcip>10.0.0.1</srcip>'
+                     '<description>y</description></rule></group>', encoding="utf-8")
+    good = tmp_path / "good.yaml"
+    good.write_text(APP_USER + "srcip: {wcs_field: source.address, confidence: candidate, reason: r, "
+                    "source: https://x}\n", encoding="utf-8")
+    args = ["convert", str(rules), "--ruleset", str(FIXTURE_RULESET), "--out", str(tmp_path / "out"),
+            "--product", "P"]
+    result = CliRunner().invoke(app, args + ["--field-map", str(good)])
+    assert result.exit_code == 0, result.output
+    assert "WARNING field map conflict for 'srcip'" in result.output
+    assert "1  converted" in result.output
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("app.user: {wcs_field: user.name}\n", encoding="utf-8")
+    result = CliRunner().invoke(app, args + ["--field-map", str(bad)])
+    assert result.exit_code == 1 and "missing or bad key" in result.output
+
+
 # --- golden files -----------------------------------------------------------------------------
 
-def test_golden_example_rules(tmp_path):
-    """samples/example_rules.xml against our fixture ruleset must give exactly tests/golden/.
+def assert_golden(args: list[str], golden: Path, tmp_path: Path, update: bool = True) -> None:
+    """Run `convert ARGS --out ...` and check the output folder equals golden, file by file.
 
-    To accept a deliberate change: set SIEM_RULES_UPGRADE_UPDATE_GOLDEN=1 and run this test once.
+    To accept a deliberate change: set SIEM_RULES_UPGRADE_UPDATE_GOLDEN=1 and run the test once.
     """
-    out = GOLDEN if os.environ.get("SIEM_RULES_UPGRADE_UPDATE_GOLDEN") else tmp_path
-    result = CliRunner().invoke(app, [
-        "convert", str(ROOT / "samples" / "example_rules.xml"), "--ruleset", str(FIXTURE_RULESET),
-        "--out", str(out), "--product", "Example integration"])
+    out = golden if update and os.environ.get("SIEM_RULES_UPGRADE_UPDATE_GOLDEN") else tmp_path
+    result = CliRunner().invoke(app, ["convert", *args, "--out", str(out)])
     assert result.exit_code == 0, result.output
     produced = sorted(p.name for p in out.iterdir())
-    assert produced == sorted(p.name for p in GOLDEN.iterdir())
+    assert produced == sorted(p.name for p in golden.iterdir())
     for name in produced:
-        assert (out / name).read_text(encoding="utf-8") == (GOLDEN / name).read_text(encoding="utf-8"), name
+        assert (out / name).read_text(encoding="utf-8") == (golden / name).read_text(encoding="utf-8"), name
     for name in produced:
         if name.endswith(".yml"):
             yaml.safe_load((out / name).read_text(encoding="utf-8"))  # valid YAML
+
+
+def test_golden_example_rules(tmp_path):
+    """samples/example_rules.xml against our fixture ruleset must give exactly tests/golden/."""
+    assert_golden([str(ROOT / "samples" / "example_rules.xml"), "--ruleset", str(FIXTURE_RULESET),
+                   "--product", "Example integration"], GOLDEN, tmp_path)
+
+
+# examples/<name>: the README commands without --html (the HTML footer holds the version).
+EXAMPLES = {
+    "sysmon": ["sysmon_rules.xml"],
+    "json-app": ["login_service_rules.xml", "--field-map", "my_field_map.yaml",
+                 "--product", "login-service"],
+    "o365": ["o365_rules.xml"],
+}
+EXAMPLES_RULESET = Path(__file__).parent / "fixtures" / "ruleset_examples"
+
+
+def example_args(name: str, ruleset: Path) -> list[str]:
+    """The convert arguments of one example, with paths under examples/<name>."""
+    folder = ROOT / "examples" / name
+    rules, *rest = EXAMPLES[name]
+    rest = [str(folder / a) if a.endswith(".yaml") else a for a in rest]
+    return [str(folder / rules), "--ruleset", str(ruleset), "--auto-product", *rest]
+
+
+@pytest.mark.parametrize("name", sorted(EXAMPLES))
+def test_golden_examples(name, tmp_path):
+    """examples/<name> against stand-in parents must give exactly tests/golden/examples/<name>."""
+    assert_golden(example_args(name, EXAMPLES_RULESET), GOLDEN.parent / "examples" / name, tmp_path)
+
+
+@pytest.mark.skipif(not os.environ.get("SIEM_RULES_UPGRADE_RULESET"), reason="set SIEM_RULES_UPGRADE_RULESET")
+@pytest.mark.parametrize("name", sorted(EXAMPLES))
+def test_examples_match_a_real_ruleset(name, tmp_path):
+    """Optional: the real 4.x ruleset gives the same golden output as our stand-in parents."""
+    ruleset = Path(os.environ["SIEM_RULES_UPGRADE_RULESET"])
+    assert_golden(example_args(name, ruleset), GOLDEN.parent / "examples" / name, tmp_path, update=False)

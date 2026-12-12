@@ -1,0 +1,76 @@
+<!-- Stand-in parent rules for the golden tests of examples/. Written for siem-rules-upgrade, not
+     copied from Wazuh: the ids and the conditions (tag, field name, value, type) match the parents
+     in the Wazuh 4.x default ruleset, so the converter gives the same result as with the real
+     ruleset; descriptions are ours. test_examples_match_a_real_ruleset checks this when
+     SIEM_RULES_UPGRADE_RULESET points to a real ruleset. -->
+<group name="fixture,">
+  <!-- Windows event channel and Sysmon chain. -->
+  <rule id="60000" level="0">
+    <category>ossec</category>
+    <decoded_as>windows_eventchannel</decoded_as>
+    <field name="win.system.providerName">\.+</field>
+    <description>Fixture: Windows events.</description>
+  </rule>
+  <rule id="60004" level="0">
+    <if_sid>60000</if_sid>
+    <field name="win.system.channel">^Microsoft-Windows-Sysmon/Operational$</field>
+    <description>Fixture: Sysmon channel.</description>
+  </rule>
+  <rule id="61600" level="0">
+    <if_sid>60004</if_sid>
+    <field name="win.system.severityValue">^INFORMATION$</field>
+    <description>Fixture: Sysmon information events.</description>
+  </rule>
+  <rule id="61603" level="0">
+    <if_sid>61600</if_sid>
+    <field name="win.system.eventID">^1$</field>
+    <description>Fixture: Sysmon event 1.</description>
+  </rule>
+  <rule id="61605" level="0">
+    <if_sid>61600</if_sid>
+    <field name="win.system.eventID">^3$</field>
+    <description>Fixture: Sysmon event 3.</description>
+  </rule>
+  <rule id="61609" level="0">
+    <if_sid>61600</if_sid>
+    <field name="win.system.eventID">^7$</field>
+    <description>Fixture: Sysmon event 7.</description>
+  </rule>
+  <rule id="61613" level="0">
+    <if_sid>61600</if_sid>
+    <field name="win.system.eventID">^11$</field>
+    <description>Fixture: Sysmon event 11.</description>
+  </rule>
+  <rule id="61615" level="0">
+    <if_sid>61600</if_sid>
+    <field name="win.system.eventID">^13$</field>
+    <description>Fixture: Sysmon event 13.</description>
+  </rule>
+
+  <!-- Office 365 chain. -->
+  <rule id="91531" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="integration">office365</field>
+    <description>Fixture: Office 365 events.</description>
+  </rule>
+  <rule id="91532" level="3">
+    <if_sid>91531</if_sid>
+    <field name="office365.RecordType" type="osregex">\d+</field>
+    <description>Fixture: Office 365 event with a record type.</description>
+  </rule>
+  <rule id="91533" level="3">
+    <if_sid>91532</if_sid>
+    <field name="office365.RecordType" type="osregex">^1$</field>
+    <description>Fixture: Office 365 record type 1.</description>
+  </rule>
+  <rule id="91539" level="3">
+    <if_sid>91532</if_sid>
+    <field name="office365.RecordType" type="osregex">^8$</field>
+    <description>Fixture: Office 365 record type 8.</description>
+  </rule>
+  <rule id="91544" level="3">
+    <if_sid>91532</if_sid>
+    <field name="office365.RecordType" type="osregex">^14$</field>
+    <description>Fixture: Office 365 record type 14.</description>
+  </rule>
+</group>

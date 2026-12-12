@@ -1,0 +1,34 @@
+# Field map for the login service example, used with --field-map.
+# Same format as src/siem_rules_upgrade/data/field_map.yaml. Every wcs_field below is in the
+# WCS fields.csv of wazuh-indexer-plugins v5.0.0-rc2 (the source link).
+# app.mfa has no row: WCS has no field for "was MFA used", so rule 110103 stays not_converted.
+
+app.name:
+  wcs_field: service.name
+  confidence: candidate
+  reason: Our login service writes its own name here; WCS service.name is the name of the service.
+  source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv
+
+app.user:
+  wcs_field: user.name
+  confidence: candidate
+  reason: The login name the user typed.
+  source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv
+
+app.src_ip:
+  wcs_field: source.ip
+  confidence: candidate
+  reason: The client IP address of the login request.
+  source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv
+
+app.result:
+  wcs_field: event.outcome
+  confidence: candidate
+  reason: Our service only writes success or failure, which are allowed event.outcome values.
+  source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv
+
+app.country:
+  wcs_field: source.geo.country_iso_code
+  confidence: candidate
+  reason: Our service writes the two-letter ISO country code of the client.
+  source: https://github.com/wazuh/wazuh-indexer-plugins/blob/v5.0.0-rc2/wcs/stateless/events/main/docs/fields.csv

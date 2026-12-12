@@ -1,0 +1,38 @@
+<!-- Example Wazuh 4.x custom rules for Office 365 audit events, written for siem-rules-upgrade.
+     Parents (915xx) are rules of the Wazuh 4.x default ruleset; they are not copied here. -->
+<group name="o365_examples,">
+
+  <!-- 110201: someone created or changed an inbox rule (Exchange admin audit log). -->
+  <rule id="110201" level="10">
+    <if_sid>91533</if_sid>
+    <field name="office365.Operation">^New-InboxRule$|^Set-InboxRule$</field>
+    <description>Office 365: inbox rule created or changed by $(office365.UserId).</description>
+    <mitre><id>T1564.008</id></mitre>
+  </rule>
+
+  <!-- 110202: a user was added to an admin role (Azure Active Directory). -->
+  <rule id="110202" level="12">
+    <if_sid>91539</if_sid>
+    <field name="office365.Operation">^Add member to role.$</field>
+    <description>Office 365: user added to an admin role.</description>
+    <mitre><id>T1098.003</id></mitre>
+  </rule>
+
+  <!-- 110203: one user downloaded 20 files in 5 minutes (SharePoint file operations). -->
+  <rule id="110203" level="10" frequency="20" timeframe="300">
+    <if_matched_sid>91537</if_matched_sid>
+    <field name="office365.Operation">^FileDownloaded$</field>
+    <same_field>office365.UserId</same_field>
+    <description>Office 365: mass file download by one user.</description>
+    <mitre><id>T1530</id></mitre>
+  </rule>
+
+  <!-- 110204: a file was shared with an anonymous link (SharePoint sharing events). -->
+  <rule id="110204" level="8">
+    <if_sid>91544</if_sid>
+    <field name="office365.Operation">^AnonymousLinkCreated$</field>
+    <description>Office 365: file shared with an anonymous link.</description>
+    <mitre><id>T1567</id></mitre>
+  </rule>
+
+</group>

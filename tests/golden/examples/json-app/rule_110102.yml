@@ -1,0 +1,35 @@
+id: c7b6a594-6aad-51b7-bf97-2a9dd90f4bdd
+status: experimental
+level: high
+logsource:
+  product: login-service
+metadata:
+  title: 'Login service: admin logged in from a blocked address.'
+  description: 'Converted from Wazuh 4.x rule 110102 by siem-rules-upgrade. User-provided field mappings (--field-map, not official): app.name -> service.name, app.result -> event.outcome, app.src_ip -> source.ip, app.user -> user.name'
+mitre:
+  tactic:
+    id:
+    - TA0001
+    - TA0003
+    - TA0004
+    - TA0005
+    name:
+    - Initial Access
+    - Persistence
+    - Privilege Escalation
+    - Stealth
+  technique:
+    id:
+    - T1078
+    name:
+    - Valid Accounts
+  subtechnique:
+    id: []
+    name: []
+detection:
+  selection_1:
+    service.name|re|i: ^login-service$
+    user.name|re|i: ^admin$
+    source.ip: 203.0.113.7
+    event.outcome|re|i: ^success$
+  condition: selection_1

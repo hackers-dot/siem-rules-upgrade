@@ -4,4 +4,5 @@ graft tests/fixtures
 graft tests/golden
 include samples/example_rules.xml
 graft samples/benchmark
+graft examples
 global-exclude __pycache__ *.py[cod]

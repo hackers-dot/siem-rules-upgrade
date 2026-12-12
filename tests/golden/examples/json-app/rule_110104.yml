@@ -1,0 +1,13 @@
+id: b6dcb5ed-f9a1-5155-9725-b4c123ccf8cb
+status: experimental
+level: medium
+logsource:
+  product: login-service
+metadata:
+  title: 'Login service: login from an unexpected country.'
+  description: 'Converted from Wazuh 4.x rule 110104 by siem-rules-upgrade. User-provided field mappings (--field-map, not official): app.country -> source.geo.country_iso_code, app.name -> service.name'
+detection:
+  selection_1:
+    service.name|re|i: ^login-service$
+    source.geo.country_iso_code|re|i: ^KP$|^IR$
+  condition: selection_1

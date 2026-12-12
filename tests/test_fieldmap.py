@@ -2,7 +2,7 @@
 
 import pytest
 
-from siem_rules_upgrade.fieldmap import load_field_map, load_wcs_fields, missing_wcs_fields
+from siem_rules_upgrade.fieldmap import load_field_map, load_wcs_fields, merge_user_map, missing_wcs_fields
 
 CSV_HEADER = "ECS_Version,Indexed,Field_Set,Field,Type,Level,Normalization,Example,Description\n"
 
@@ -76,3 +76,45 @@ extra_data: {wcs_field: null, confidence: none, reason: r, source: https://x}
     mappings = load_field_map(path)
     assert missing_wcs_fields(mappings, {"source.ip", "url.full"}) == ["url -> url.original"]
     assert missing_wcs_fields(mappings, {"source.ip", "url.full", "url.original"}) == []
+
+
+# --- user field map (--field-map) ----------------------------------------------------------------
+
+USER_MAP = """
+app.user: {wcs_field: user.name, confidence: candidate, reason: r, source: https://x}
+srcip: {wcs_field: source.address, confidence: candidate, reason: r, source: https://x}
+dstip: {wcs_field: destination.ip, confidence: candidate, reason: same as ours, source: https://x}
+"""
+
+
+@pytest.mark.parametrize("text, problem", [
+    ("a: [b", "not valid YAML"),
+    ("- a\n- b\n", "must be a mapping"),
+])
+def test_bad_user_map_file(tmp_path, text, problem):
+    with pytest.raises(ValueError, match=problem):
+        load_field_map(write(tmp_path, "map.yaml", text))
+
+
+def test_merge_adds_user_rows_and_keeps_official_on_conflict(tmp_path):
+    official = load_field_map()
+    merged, conflicts = merge_user_map(official, load_field_map(write(tmp_path, "m.yaml", USER_MAP)))
+    assert merged["app.user"].wcs_field == "user.name" and merged["app.user"].user_provided
+    assert merged["srcip"] is official["srcip"] and not merged["srcip"].user_provided
+    assert list(conflicts) == ["srcip"]  # dstip maps the same way: no conflict
+    assert "says source.address, the official row says source.ip; used the official row" in conflicts["srcip"]
+    assert merged["dstip"] is official["dstip"]
+
+
+def test_merge_prefer_user_uses_user_row_and_still_reports(tmp_path):
+    merged, conflicts = merge_user_map(load_field_map(), load_field_map(write(tmp_path, "m.yaml", USER_MAP)),
+                                       prefer_user=True)
+    assert merged["srcip"].wcs_field == "source.address" and merged["srcip"].user_provided
+    assert conflicts["srcip"].endswith("used yours (--prefer-user-map)")
+
+
+def test_merge_rejects_integration_row(tmp_path):
+    user = load_field_map(write(tmp_path, "m.yaml",
+                                "integration: {wcs_field: a.b, confidence: candidate, reason: r, source: https://x}\n"))
+    with pytest.raises(ValueError, match="cannot map 'integration'"):
+        merge_user_map(load_field_map(), user)

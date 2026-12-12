@@ -21,6 +21,25 @@ reason has a recommendation:
 SIEM_RULES_UPGRADE_RULESET=/path/to/ruleset/rules pytest tests/test_report.py
 ```
 
+## Updating screenshots
+
+The images in `docs/img/examples/` are taken by `tools/screenshot_examples.py` (dev-only, not a
+package dependency). Install Playwright in your venv once:
+
+```bash
+pip install playwright
+python -m playwright install chromium
+```
+
+Then create the three reports with the commands in `examples/<name>/README.md` (with
+`--ruleset` pointing to your 4.x ruleset) and run:
+
+```bash
+python tools/screenshot_examples.py
+```
+
+The script blocks every non-local request, so nothing is loaded from the internet.
+
 ## Ground rules
 
 - **Never add Wazuh's files to this repository.** The 4.x default ruleset (`/var/ossec/ruleset`)
