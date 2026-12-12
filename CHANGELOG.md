@@ -5,6 +5,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 siem-rules-upgrade is a community project, not affiliated with or endorsed by Wazuh, Inc.
 
+## [0.1.1] - 2026-12-12
+
+Maintenance release. No change to the converter.
+
+### Fixed
+
+- README screenshot now shows on PyPI (absolute image URL). Other README links to repository
+  files are now absolute GitHub URLs, so they work on PyPI too.
+
+### Changed
+
+- CI actions updated to their Node 24 versions: `actions/checkout@v7`, `actions/setup-python@v7`,
+  `actions/upload-artifact@v7`, `actions/download-artifact@v8`.
+
 ## [0.1.0] - 2026-12-12
 
 First public release: a Wazuh 5 migration readiness tool for Wazuh 4.x custom rules.
@@ -40,4 +54,5 @@ First public release: a Wazuh 5 migration readiness tool for Wazuh 4.x custom ru
 - Windows header fields, free-text parents, correlation rules, `if_group`, CDB lists and
   compliance mapping block or need review (see README, "Limitations").
 
+[0.1.1]: https://github.com/hackers-dot/siem-rules-upgrade/releases/tag/v0.1.1
 [0.1.0]: https://github.com/hackers-dot/siem-rules-upgrade/releases/tag/v0.1.0

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "siem-rules-upgrade"
-version = "0.1.0"
+version = "0.1.1"
 description = "Upgrade Wazuh 4.x XML custom rules to Wazuh 5.x YAML (unofficial tool for Wazuh)"
 readme = "README.md"
 license = "MIT"

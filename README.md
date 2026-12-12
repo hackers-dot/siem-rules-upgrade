@@ -3,7 +3,7 @@
 [![tests](https://github.com/hackers-dot/siem-rules-upgrade/actions/workflows/tests.yml/badge.svg)](https://github.com/hackers-dot/siem-rules-upgrade/actions/workflows/tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/siem-rules-upgrade)](https://pypi.org/project/siem-rules-upgrade/)
 [![Python](https://img.shields.io/pypi/pyversions/siem-rules-upgrade)](https://pypi.org/project/siem-rules-upgrade/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/LICENSE)
 
 **A Wazuh 5 migration readiness tool for your custom Wazuh 4.x rules.** For every custom rule it
 tells you what will break in Wazuh 5 and what to do about it, and writes Wazuh 5 (Sigma-format) YAML
@@ -13,7 +13,7 @@ only where the conversion is provably safe.
 > with or endorsed by Wazuh, Inc.** "Wazuh" is a trademark of Wazuh, Inc. and is used here only to say which product
 > this tool works with.
 
-Status: **0.1.0, alpha.** Not yet validated against a live Wazuh 5 install (see [Limitations](#limitations)).
+Status: **0.1.1, alpha.** Not yet validated against a live Wazuh 5 install (see [Limitations](#limitations)).
 
 <!-- TODO(maintainer): add a screenshot of the HTML report, e.g. docs/img/report.png -->
 ![Screenshot of the HTML readiness report](https://raw.githubusercontent.com/hackers-dot/siem-rules-upgrade/main/docs/img/report.png)
@@ -68,7 +68,7 @@ Useful options: `--product "<your integration title>"` sets `logsource.product` 
    conditions of all its ancestors; a rule with several parents becomes several OR-ed paths.
 3. **Translate patterns** (`osmatch`, `osregex`, `pcre2`) into Wazuh 5 modifiers or `re` only where
    the 4.x behaviour was verified with `wazuh-logtest`. Unverified syntax blocks the rule.
-4. **Map fields** to WCS only through [`data/field_map.yaml`](src/siem_rules_upgrade/data/field_map.yaml),
+4. **Map fields** to WCS only through [`data/field_map.yaml`](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/src/siem_rules_upgrade/data/field_map.yaml),
    where each row cites an official source. Known 4.x decoders and integrations become
    `wazuh.integration.name` (e.g. `sshd` → `system-auth`, `office365` → `o365`).
 5. **Convert only when provably safe.** Each rule gets one status:
@@ -86,7 +86,7 @@ Useful options: `--product "<your integration title>"` sets `logsource.product` 
 - **4.x pattern behaviour, against real Wazuh 4.14.11.** A dev-only oracle sent test strings
   through `wazuh-logtest`: 61 experiments, 211 strings, including 11 control experiments that first
   confirmed the documented behaviour. Results are replayed in the test suite
-  ([notes section 8.4](docs/wazuh5-format-notes.md#84-verified-on-wazuh-41411-2026-12-11)).
+  ([notes section 8.4](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/docs/wazuh5-format-notes.md#84-verified-on-wazuh-41411-2026-12-11)).
 - **Differential test.** Two runs of 200 patterns each, sampled from the default 4.x ruleset,
   compared our translation with `wazuh-logtest`: 1256 strings (1251 agree, 0 disagree,
   5 inconclusive) and 1341 regex strings (1318 agree, 0 disagree, 23 inconclusive). This checks
@@ -96,7 +96,7 @@ Useful options: `--product "<your integration title>"` sets `logsource.product` 
   that have no documented Wazuh 5 field yet. (You do not need to migrate these; Wazuh 5 ships its
   own standard content. The run shows what blocks rules that inherit from them.)
 - **A 20-rule benchmark of typical SOC custom rules**
-  ([samples/benchmark/custom_rules.xml](samples/benchmark/custom_rules.xml)): 0 converted,
+  ([samples/benchmark/custom_rules.xml](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/samples/benchmark/custom_rules.xml)): 0 converted,
   1 needs_review, 19 not_converted. Main blockers: Windows header fields (7 rules), free-text
   parents (6), unmapped integration fields (4), correlation (3).
 
@@ -136,10 +136,10 @@ public ATT&CK data, and it sends nothing.)
 
 ## Documentation
 
-- [Research notes: Wazuh 5 rule format, WCS fields, verified 4.x behaviour](docs/wazuh5-format-notes.md)
-- [Problems found in Wazuh's own ruleset and docs](docs/upstream-findings.md)
-- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
-  [Releasing](docs/RELEASING.md)
+- [Research notes: Wazuh 5 rule format, WCS fields, verified 4.x behaviour](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/docs/wazuh5-format-notes.md)
+- [Problems found in Wazuh's own ruleset and docs](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/docs/upstream-findings.md)
+- [Changelog](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/CHANGELOG.md) · [Contributing](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/CONTRIBUTING.md) · [Security](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/SECURITY.md) ·
+  [Releasing](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/docs/RELEASING.md)
 
 ## Development
 
@@ -152,7 +152,7 @@ pytest
 
 ## License and attribution
 
-siem-rules-upgrade is released under the [MIT License](LICENSE). It contains no Wazuh rule files; your
+siem-rules-upgrade is released under the [MIT License](https://github.com/hackers-dot/siem-rules-upgrade/blob/main/LICENSE). It contains no Wazuh rule files; your
 ruleset is read at runtime only.
 
 `src/siem_rules_upgrade/data/mitre_attack.json` is built from MITRE ATT&CK® (Enterprise, v20.1) by
