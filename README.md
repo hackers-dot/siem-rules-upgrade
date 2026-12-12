@@ -16,7 +16,7 @@ only where the conversion is provably safe.
 Status: **0.1.0, alpha.** Not yet validated against a live Wazuh 5 install (see [Limitations](#limitations)).
 
 <!-- TODO(maintainer): add a screenshot of the HTML report, e.g. docs/img/report.png -->
-![Screenshot of the HTML readiness report (placeholder)](docs/img/report.png)
+![Screenshot of the HTML readiness report](https://raw.githubusercontent.com/hackers-dot/siem-rules-upgrade/main/docs/img/report.png)
 
 ## Why it exists
 
